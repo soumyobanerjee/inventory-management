@@ -6,6 +6,7 @@ export default {
     orders: '注文',
     finance: '財務',
     demandForecast: '需要予測',
+    restocking: '再入荷',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
   },
@@ -112,6 +113,7 @@ export default {
     onTimeDelivery: '定時配達',
     itemsCount: '{count}件',
     quantity: '数量',
+    restockingOrders: '提出済み補充注文',
     table: {
       orderNumber: '注文番号',
       orderId: '注文ID',
@@ -125,7 +127,8 @@ export default {
       totalValue: '合計金額',
       status: 'ステータス',
       expectedDelivery: '予定配達日',
-      actualDelivery: '実際の配達日'
+      actualDelivery: '実際の配達日',
+      leadTime: 'リードタイム'
     }
   },
 
@@ -188,6 +191,37 @@ export default {
     }
   },
 
+  // Restocking
+  restocking: {
+    title: '再入荷',
+    description: '予算とリードタイムに基づくスマートな再入荷提案',
+    budget: '予算',
+    leadTime: 'リードタイム',
+    days: '日',
+    totalItems: '合計品目数',
+    totalCost: '合計コスト',
+    budgetRemaining: '残予算',
+    recommendations: '推奨品目',
+    noRecommendations: '現在の予算とリードタイムでは再入荷対象の品目がありません',
+    placeOrder: '注文する',
+    confirmTitle: '再入荷注文の確認',
+    confirmMessage: '{count}件の品目、合計{cost}の注文を行います。',
+    confirmSubMessage: '予定納期: {date}',
+    confirm: '確認',
+    cancel: 'キャンセル',
+    orderSuccess: '再入荷注文が正常に作成されました',
+    orderFailed: '再入荷注文の作成に失敗しました',
+    table: {
+      sku: 'SKU',
+      name: '名称',
+      currentDemand: '現在の需要',
+      forecastedDemand: '予測需要',
+      qtyToRestock: '再入荷数量',
+      unitCost: '単価',
+      totalCost: '合計コスト'
+    }
+  },
+
   // Filters
   filters: {
     timePeriod: '期間',
@@ -204,6 +238,7 @@ export default {
     shipped: '出荷済み',
     processing: '処理中',
     backordered: 'バックオーダー',
+    restocking: '補充中',
     inStock: '在庫あり',
     lowStock: '在庫僅少',
     adequate: '適量'
