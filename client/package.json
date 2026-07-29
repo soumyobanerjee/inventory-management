@@ -5,7 +5,15 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "analyze-vue": "node ../scripts/analyze-vue.js",
+    "analyze-vue:views": "node ../scripts/analyze-vue.js src/views --recursive",
+    "analyze-vue:components": "node ../scripts/analyze-vue.js src/components --recursive",
+    "analyze-vue:all": "node ../scripts/analyze-vue.js src --recursive",
+    "debug": "node ../scripts/debug.js",
+    "debug:frontend": "node ../scripts/debug.js frontend",
+    "debug:backend": "node ../scripts/debug.js backend",
+    "debug:api": "node ../scripts/debug.js api"
   },
   "dependencies": {
     "vue": "^3.4.21",

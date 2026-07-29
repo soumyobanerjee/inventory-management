@@ -91,11 +91,14 @@ export default {
 
     const loadTasks = async () => {
       try {
-        apiTasks.value = await api.getTasks()
+        // API endpoint /api/tasks does not exist yet
+        // TODO: Implement /api/tasks endpoint in backend
+        // apiTasks.value = await api.getTasks()
       } catch (err) {
         console.error('Failed to load tasks:', err)
       }
     }
+
 
     const addTask = async (taskData) => {
       try {
