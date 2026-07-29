@@ -6,6 +6,7 @@ export default {
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
+    restocking: 'Restocking',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
   },
@@ -112,6 +113,7 @@ export default {
     onTimeDelivery: 'On-Time Delivery',
     itemsCount: '{count} items',
     quantity: 'Qty',
+    restockingOrders: 'Submitted Restocking Orders',
     table: {
       orderNumber: 'Order Number',
       orderId: 'Order ID',
@@ -125,7 +127,8 @@ export default {
       totalValue: 'Total Value',
       status: 'Status',
       expectedDelivery: 'Expected Delivery',
-      actualDelivery: 'Actual Delivery'
+      actualDelivery: 'Actual Delivery',
+      leadTime: 'Lead Time'
     }
   },
 
@@ -188,6 +191,37 @@ export default {
     }
   },
 
+  // Restocking
+  restocking: {
+    title: 'Restocking',
+    description: 'Get smart restocking recommendations based on budget and lead time',
+    budget: 'Budget',
+    leadTime: 'Lead Time',
+    days: 'days',
+    totalItems: 'Total Items',
+    totalCost: 'Total Cost',
+    budgetRemaining: 'Budget Remaining',
+    recommendations: 'Recommended Items',
+    noRecommendations: 'No items to restock with the current budget and lead time',
+    placeOrder: 'Place Order',
+    confirmTitle: 'Confirm Restocking Order',
+    confirmMessage: 'You are about to place an order for {count} items totaling {cost}.',
+    confirmSubMessage: 'Expected delivery: {date}',
+    confirm: 'Confirm',
+    cancel: 'Cancel',
+    orderSuccess: 'Restocking order placed successfully',
+    orderFailed: 'Failed to place restocking order',
+    table: {
+      sku: 'SKU',
+      name: 'Name',
+      currentDemand: 'Current Demand',
+      forecastedDemand: 'Forecasted Demand',
+      qtyToRestock: 'Qty to Restock',
+      unitCost: 'Unit Cost',
+      totalCost: 'Total Cost'
+    }
+  },
+
   // Filters
   filters: {
     timePeriod: 'Time Period',
@@ -204,6 +238,7 @@ export default {
     shipped: 'Shipped',
     processing: 'Processing',
     backordered: 'Backordered',
+    restocking: 'Restocking',
     inStock: 'In Stock',
     lowStock: 'Low Stock',
     adequate: 'Adequate'

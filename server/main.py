@@ -2,6 +2,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from typing import List, Optional
 from pydantic import BaseModel
+from datetime import datetime, timedelta
 from mock_data import inventory_items, orders, demand_forecasts, backlog_items, spending_summary, monthly_spending, category_spending, recent_transactions, purchase_orders
 
 app = FastAPI(title="Factory Inventory Management System")
@@ -80,6 +81,7 @@ class Order(BaseModel):
     actual_delivery: Optional[str] = None
     warehouse: Optional[str] = None
     category: Optional[str] = None
+    lead_time_days: Optional[int] = None
 
 class DemandForecast(BaseModel):
     id: str
@@ -119,6 +121,11 @@ class CreatePurchaseOrderRequest(BaseModel):
     unit_cost: float
     expected_delivery_date: str
     notes: Optional[str] = None
+
+class CreateRestockingOrderRequest(BaseModel):
+    items: List[dict]
+    budget: float
+    lead_time_days: int
 
 # API endpoints
 @app.get("/")
@@ -160,6 +167,45 @@ def get_order(order_id: str):
     if not order:
         raise HTTPException(status_code=404, detail="Order not found")
     return order
+
+@app.post("/api/restocking-orders", response_model=Order, status_code=201)
+def create_restocking_order(request: CreateRestockingOrderRequest):
+    """Create a restocking order from recommended items"""
+    # Calculate delivery date
+    today = datetime.now()
+    delivery_date = today + timedelta(days=request.lead_time_days)
+
+    # Generate order number
+    max_order_num = 0
+    for order in orders:
+        order_num_str = order.get('order_number', 'REST-2025-0000')
+        if 'REST' in order_num_str:
+            try:
+                num = int(order_num_str.split('-')[-1])
+                max_order_num = max(max_order_num, num)
+            except:
+                pass
+    order_number = f"REST-2025-{str(max_order_num + 1).zfill(4)}"
+
+    # Create order object
+    new_order = {
+        "id": str(len(orders) + 1),
+        "order_number": order_number,
+        "customer": "Internal Restocking",
+        "items": request.items,
+        "status": "Restocking",
+        "warehouse": "Mixed",
+        "category": "Mixed",
+        "order_date": today.isoformat(),
+        "expected_delivery": delivery_date.date().isoformat(),
+        "total_value": sum(item.get('quantity', 0) * item.get('unit_price', 0) for item in request.items),
+        "lead_time_days": request.lead_time_days
+    }
+
+    # Append to orders list
+    orders.append(new_order)
+
+    return new_order
 
 @app.get("/api/demand", response_model=List[DemandForecast])
 def get_demand_forecasts():

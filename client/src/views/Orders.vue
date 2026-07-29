@@ -29,7 +29,7 @@
 
       <div class="card">
         <div class="card-header">
-          <h3 class="card-title">{{ t('orders.allOrders') }} ({{ orders.length }})</h3>
+          <h3 class="card-title">{{ t('orders.allOrders') }} ({{ regularOrders.length }})</h3>
         </div>
         <div class="table-container">
           <table class="orders-table">
@@ -45,7 +45,7 @@
               </tr>
             </thead>
             <tbody>
-              <tr v-for="order in orders" :key="order.id">
+              <tr v-for="order in regularOrders" :key="order.id">
                 <td class="col-order-number"><strong>{{ order.order_number }}</strong></td>
                 <td class="col-customer">{{ translateCustomerName(order.customer) }}</td>
                 <td class="col-items">
@@ -74,6 +74,58 @@
           </table>
         </div>
       </div>
+
+      <!-- Submitted Restocking Orders Section -->
+      <div v-if="restockingOrders.length > 0" class="card restocking-card">
+        <div class="card-header collapsible" @click="showRestockingOrders = !showRestockingOrders">
+          <h3 class="card-title toggle-title">
+            <span class="toggle-icon">{{ showRestockingOrders ? '▼' : '▶' }}</span>
+            {{ t('orders.restockingOrders') }} ({{ restockingOrders.length }})
+          </h3>
+        </div>
+        <div v-show="showRestockingOrders" class="table-container">
+          <table class="orders-table restocking-table">
+            <thead>
+              <tr>
+                <th class="col-order-number">{{ t('orders.table.orderNumber') }}</th>
+                <th class="col-items">{{ t('orders.table.items') }}</th>
+                <th class="col-status">{{ t('orders.table.status') }}</th>
+                <th class="col-date">{{ t('orders.table.orderDate') }}</th>
+                <th class="col-lead-time">{{ t('orders.table.leadTime') }}</th>
+                <th class="col-date">{{ t('orders.table.expectedDelivery') }}</th>
+                <th class="col-value">{{ t('orders.table.totalValue') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="order in restockingOrders" :key="order.id" class="restocking-row">
+                <td class="col-order-number"><strong>{{ order.order_number }}</strong></td>
+                <td class="col-items">
+                  <details class="items-details">
+                    <summary class="items-summary">
+                      {{ t('orders.itemsCount', { count: order.items.length }) }}
+                    </summary>
+                    <div class="items-dropdown">
+                      <div v-for="(item, idx) in order.items" :key="idx" class="item-entry">
+                        <span class="item-name">{{ item.quantity }} &times; {{ item.sku }} ({{ translateProductName(item.name) }})</span>
+                        <span class="item-meta">{{ t('orders.quantity') }}: {{ item.quantity }} @ {{ currencySymbol }}{{ item.unit_price }}</span>
+                      </div>
+                    </div>
+                  </details>
+                </td>
+                <td class="col-status">
+                  <span :class="['badge', getOrderStatusClass(order.status)]">
+                    {{ t('status.restocking') }}
+                  </span>
+                </td>
+                <td class="col-date">{{ formatDate(order.order_date) }}</td>
+                <td class="col-lead-time"><strong>{{ order.lead_time_days }} {{ t('restocking.days') }}</strong></td>
+                <td class="col-date">{{ formatDate(order.expected_delivery) }}</td>
+                <td class="col-value"><strong>{{ currencySymbol }}{{ order.total_value.toLocaleString() }}</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -95,6 +147,7 @@ export default {
     const loading = ref(true)
     const error = ref(null)
     const orders = ref([])
+    const showRestockingOrders = ref(true)
 
     // Use shared filters
     const {
@@ -129,6 +182,16 @@ export default {
       loadOrders()
     })
 
+    // Regular customer orders (excludes internal restocking orders)
+    const regularOrders = computed(() => {
+      return orders.value.filter(o => o.customer !== 'Internal Restocking')
+    })
+
+    // Restocking orders submitted from the Restocking view
+    const restockingOrders = computed(() => {
+      return orders.value.filter(o => o.customer === 'Internal Restocking')
+    })
+
     const getOrdersByStatus = (status) => {
       return orders.value.filter(order => order.status === status)
     }
@@ -138,7 +201,8 @@ export default {
         'Delivered': 'success',
         'Shipped': 'info',
         'Processing': 'warning',
-        'Backordered': 'danger'
+        'Backordered': 'danger',
+        'Restocking': 'info'
       }
       return statusMap[status] || 'info'
     }
@@ -160,6 +224,9 @@ export default {
       loading,
       error,
       orders,
+      regularOrders,
+      restockingOrders,
+      showRestockingOrders,
       getOrdersByStatus,
       getOrderStatusClass,
       formatDate,
@@ -201,6 +268,35 @@ export default {
 
 .col-value {
   width: 120px;
+}
+
+.col-lead-time {
+  width: 110px;
+}
+
+/* Restocking orders section */
+.card-header.collapsible {
+  cursor: pointer;
+  user-select: none;
+}
+
+.toggle-title {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.toggle-icon {
+  font-size: 0.75rem;
+  color: #64748b;
+}
+
+.restocking-row {
+  background-color: rgba(59, 130, 246, 0.05);
+}
+
+.restocking-row:hover {
+  background-color: rgba(59, 130, 246, 0.1);
 }
 
 /* Items details styling */
